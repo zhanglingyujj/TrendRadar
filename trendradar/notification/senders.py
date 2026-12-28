@@ -43,11 +43,14 @@ def _extract_ai_stats(ai_analysis) -> Optional[Dict]:
         "max_news_limit": getattr(ai_analysis, "max_news_limit", 0),
         "hotlist_count": getattr(ai_analysis, "hotlist_count", 0),
         "rss_count": getattr(ai_analysis, "rss_count", 0),
+        "search_count": getattr(ai_analysis, "search_count", 0),
         "hotlist_analyzed": getattr(ai_analysis, "hotlist_analyzed", 0),
         "rss_analyzed": getattr(ai_analysis, "rss_analyzed", 0),
+        "search_analyzed": getattr(ai_analysis, "search_analyzed", 0),
         "standalone_analyzed": getattr(ai_analysis, "standalone_analyzed", 0),
         "ai_mode": getattr(ai_analysis, "ai_mode", ""),
         "include_rss": getattr(ai_analysis, "include_rss", True),
+        "include_web_search": getattr(ai_analysis, "include_web_search", True),
         "include_standalone": getattr(ai_analysis, "include_standalone", False),
     }
 
@@ -111,9 +114,12 @@ def send_to_feishu(
     ai_analysis: Any = None,
     display_regions: Optional[Dict] = None,
     standalone_data: Optional[Dict] = None,
+    search_items: Optional[list] = None,
+    search_new_items: Optional[list] = None,
+    show_search_snippet: bool = False,
 ) -> bool:
     """
-    发送到飞书（支持分批发送，支持热榜+RSS合并+独立展示区）
+    发送到飞书（支持分批发送，支持热榜+RSS+联网搜索合并+独立展示区）
 
     Args:
         webhook_url: 飞书 Webhook URL
@@ -129,6 +135,9 @@ def send_to_feishu(
         get_time_func: 获取当前时间的函数
         rss_items: RSS 统计条目列表（可选，用于合并推送）
         rss_new_items: RSS 新增条目列表（可选，用于新增区块）
+        search_items: 联网搜索统计条目列表（可选）
+        search_new_items: 联网搜索新增条目列表（可选）
+        show_search_snippet: 是否在搜索结果下附带简短摘要
 
     Returns:
         bool: 发送是否成功
@@ -159,6 +168,9 @@ def send_to_feishu(
         standalone_data=standalone_data,
         ai_stats=ai_stats,
         report_type=report_type,
+        search_items=search_items,
+        search_new_items=search_new_items,
+        show_search_snippet=show_search_snippet,
     )
 
     # 统一添加批次头部（已预留空间，不会超限）
@@ -244,9 +256,12 @@ def send_to_dingtalk(
     ai_analysis: Any = None,
     display_regions: Optional[Dict] = None,
     standalone_data: Optional[Dict] = None,
+    search_items: Optional[list] = None,
+    search_new_items: Optional[list] = None,
+    show_search_snippet: bool = False,
 ) -> bool:
     """
-    发送到钉钉（支持分批发送，支持热榜+RSS合并+独立展示区）
+    发送到钉钉（支持分批发送，支持热榜+RSS+联网搜索合并+独立展示区）
 
     Args:
         webhook_url: 钉钉 Webhook URL
@@ -261,6 +276,9 @@ def send_to_dingtalk(
         split_content_func: 内容分批函数
         rss_items: RSS 统计条目列表（可选，用于合并推送）
         rss_new_items: RSS 新增条目列表（可选，用于新增区块）
+        search_items: 联网搜索统计条目列表（可选）
+        search_new_items: 联网搜索新增条目列表（可选）
+        show_search_snippet: 是否在搜索结果下附带简短摘要
 
     Returns:
         bool: 发送是否成功
@@ -291,6 +309,9 @@ def send_to_dingtalk(
         standalone_data=standalone_data,
         ai_stats=ai_stats,
         report_type=report_type,
+        search_items=search_items,
+        search_new_items=search_new_items,
+        show_search_snippet=show_search_snippet,
     )
 
     # 统一添加批次头部（已预留空间，不会超限）
@@ -361,9 +382,12 @@ def send_to_wework(
     ai_analysis: Any = None,
     display_regions: Optional[Dict] = None,
     standalone_data: Optional[Dict] = None,
+    search_items: Optional[list] = None,
+    search_new_items: Optional[list] = None,
+    show_search_snippet: bool = False,
 ) -> bool:
     """
-    发送到企业微信（支持分批发送，支持 markdown 和 text 两种格式，支持热榜+RSS合并+独立展示区）
+    发送到企业微信（支持分批发送，支持 markdown 和 text 两种格式，支持热榜+RSS+联网搜索合并+独立展示区）
 
     Args:
         webhook_url: 企业微信 Webhook URL
@@ -379,6 +403,9 @@ def send_to_wework(
         split_content_func: 内容分批函数
         rss_items: RSS 统计条目列表（可选，用于合并推送）
         rss_new_items: RSS 新增条目列表（可选，用于新增区块）
+        search_items: 联网搜索统计条目列表（可选）
+        search_new_items: 联网搜索新增条目列表（可选）
+        show_search_snippet: 是否在搜索结果下附带简短摘要
 
     Returns:
         bool: 发送是否成功
@@ -416,6 +443,9 @@ def send_to_wework(
         standalone_data=standalone_data,
         ai_stats=ai_stats,
         report_type=report_type,
+        search_items=search_items,
+        search_new_items=search_new_items,
+        show_search_snippet=show_search_snippet,
     )
 
     # 统一添加批次头部（已预留空间，不会超限）
@@ -488,9 +518,12 @@ def send_to_telegram(
     ai_analysis: Any = None,
     display_regions: Optional[Dict] = None,
     standalone_data: Optional[Dict] = None,
+    search_items: Optional[list] = None,
+    search_new_items: Optional[list] = None,
+    show_search_snippet: bool = False,
 ) -> bool:
     """
-    发送到 Telegram（支持分批发送，支持热榜+RSS合并+独立展示区）
+    发送到 Telegram（支持分批发送，支持热榜+RSS+联网搜索合并+独立展示区）
 
     Args:
         bot_token: Telegram Bot Token
@@ -506,6 +539,9 @@ def send_to_telegram(
         split_content_func: 内容分批函数
         rss_items: RSS 统计条目列表（可选，用于合并推送）
         rss_new_items: RSS 新增条目列表（可选，用于新增区块）
+        search_items: 联网搜索统计条目列表（可选）
+        search_new_items: 联网搜索新增条目列表（可选）
+        show_search_snippet: 是否在搜索结果下附带简短摘要
 
     Returns:
         bool: 发送是否成功
@@ -534,6 +570,9 @@ def send_to_telegram(
         standalone_data=standalone_data,
         ai_stats=ai_stats,
         report_type=report_type,
+        search_items=search_items,
+        search_new_items=search_new_items,
+        show_search_snippet=show_search_snippet,
     )
 
     # 统一添加批次头部（已预留空间，不会超限）
@@ -585,6 +624,20 @@ def send_to_telegram(
     return True
 
 
+def create_email_message(
+    from_email: str, to_email: str, reply_to: Optional[str] = None,
+) -> MIMEMultipart:
+    """主程序和 MCP 共用邮件地址头，SMTP 登录身份不参与发件人设置。"""
+    msg = MIMEMultipart("alternative")
+    msg["From"] = formataddr(("TrendRadar", from_email))
+    msg["To"] = ", ".join(addr.strip() for addr in to_email.split(","))
+    if reply_to:
+        if "\r" in reply_to or "\n" in reply_to:
+            raise ValueError("Reply-To 不能包含换行符")
+        msg["Reply-To"] = reply_to
+    return msg
+
+
 def send_to_email(
     from_email: str,
     password: str,
@@ -594,6 +647,8 @@ def send_to_email(
     custom_smtp_server: Optional[str] = None,
     custom_smtp_port: Optional[int] = None,
     *,
+    smtp_username: Optional[str] = None,
+    reply_to: Optional[str] = None,
     get_time_func: Callable = None,
 ) -> bool:
     """
@@ -607,6 +662,8 @@ def send_to_email(
         html_file_path: HTML 报告文件路径
         custom_smtp_server: 自定义 SMTP 服务器（可选）
         custom_smtp_port: 自定义 SMTP 端口（可选）
+        smtp_username: SMTP 登录用户名（可选，默认使用发件人邮箱）
+        reply_to: 回复地址（可选）
         get_time_func: 获取当前时间的函数
 
     Returns:
@@ -622,7 +679,14 @@ def send_to_email(
 
         print(f"使用HTML文件: {html_file_path}")
         with open(html_file_path, "r", encoding="utf-8") as f:
-            html_content = f.read()
+            raw_html_content = f.read()
+
+        # 净化为邮件专用 HTML：移除 JS 及纯浏览器交互控件（Tab/导出按钮等），全部主题平铺展开并缩小体积避免被邮箱截断
+        from trendradar.report.html import prepare_html_for_email
+        html_content = prepare_html_for_email(raw_html_content)
+        raw_kb = len(raw_html_content.encode("utf-8")) / 1024
+        mail_kb = len(html_content.encode("utf-8")) / 1024
+        print(f"邮件 HTML 已适配（移除无效脚本与 Tab 按钮，内容全展开）：{raw_kb:.1f} KB -> {mail_kb:.1f} KB")
 
         domain = from_email.split("@")[-1].lower()
 
@@ -650,18 +714,7 @@ def send_to_email(
             smtp_port = 587
             use_tls = True
 
-        msg = MIMEMultipart("alternative")
-
-        # 严格按照 RFC 标准设置 From header
-        sender_name = "TrendRadar"
-        msg["From"] = formataddr((sender_name, from_email))
-
-        # 设置收件人
-        recipients = [addr.strip() for addr in to_email.split(",")]
-        if len(recipients) == 1:
-            msg["To"] = recipients[0]
-        else:
-            msg["To"] = ", ".join(recipients)
+        msg = create_email_message(from_email, to_email, reply_to)
 
         # 设置邮件主题
         now = get_time_func() if get_time_func else datetime.now()
@@ -707,7 +760,7 @@ TrendRadar 热点分析报告
                 server.ehlo()
 
             # 登录
-            server.login(from_email, password)
+            server.login(smtp_username or from_email, password)
 
             # 发送邮件
             server.send_message(msg)
@@ -721,8 +774,7 @@ TrendRadar 热点分析报告
             return False
 
     except smtplib.SMTPAuthenticationError as e:
-        print("邮件发送失败：认证错误，请检查邮箱和密码/授权码")
-        print(f"详细错误: {str(e)}")
+        print(f"邮件发送失败：SMTP 认证错误（{e.smtp_code}），请检查登录用户名和密码或授权码")
         return False
     except smtplib.SMTPRecipientsRefused as e:
         print(f"邮件发送失败：收件人地址被拒绝 {e}")
@@ -762,9 +814,12 @@ def send_to_ntfy(
     ai_analysis: Any = None,
     display_regions: Optional[Dict] = None,
     standalone_data: Optional[Dict] = None,
+    search_items: Optional[list] = None,
+    search_new_items: Optional[list] = None,
+    show_search_snippet: bool = False,
 ) -> bool:
     """
-    发送到 ntfy（支持分批发送，严格遵守4KB限制，支持热榜+RSS合并+独立展示区）
+    发送到 ntfy（支持分批发送，严格遵守4KB限制，支持热榜+RSS+联网搜索合并+独立展示区）
 
     Args:
         server_url: ntfy 服务器 URL
@@ -780,6 +835,9 @@ def send_to_ntfy(
         split_content_func: 内容分批函数
         rss_items: RSS 统计条目列表（可选，用于合并推送）
         rss_new_items: RSS 新增条目列表（可选，用于新增区块）
+        search_items: 联网搜索统计条目列表（可选）
+        search_new_items: 联网搜索新增条目列表（可选）
+        show_search_snippet: 是否在搜索结果下附带简短摘要
 
     Returns:
         bool: 发送是否成功
@@ -831,6 +889,9 @@ def send_to_ntfy(
         standalone_data=standalone_data,
         ai_stats=ai_stats,
         report_type=report_type,
+        search_items=search_items,
+        search_new_items=search_new_items,
+        show_search_snippet=show_search_snippet,
     )
 
     # 统一添加批次头部（已预留空间，不会超限）
@@ -952,9 +1013,12 @@ def send_to_bark(
     ai_analysis: Any = None,
     display_regions: Optional[Dict] = None,
     standalone_data: Optional[Dict] = None,
+    search_items: Optional[list] = None,
+    search_new_items: Optional[list] = None,
+    show_search_snippet: bool = False,
 ) -> bool:
     """
-    发送到 Bark（支持分批发送，使用 markdown 格式，支持热榜+RSS合并+独立展示区）
+    发送到 Bark（支持分批发送，使用 markdown 格式，支持热榜+RSS+联网搜索合并+独立展示区）
 
     Args:
         bark_url: Bark URL（包含 device_key）
@@ -969,6 +1033,9 @@ def send_to_bark(
         split_content_func: 内容分批函数
         rss_items: RSS 统计条目列表（可选，用于合并推送）
         rss_new_items: RSS 新增条目列表（可选，用于新增区块）
+        search_items: 联网搜索统计条目列表（可选）
+        search_new_items: 联网搜索新增条目列表（可选）
+        show_search_snippet: 是否在搜索结果下附带简短摘要
 
     Returns:
         bool: 发送是否成功
@@ -1006,6 +1073,9 @@ def send_to_bark(
         standalone_data=standalone_data,
         ai_stats=ai_stats,
         report_type=report_type,
+        search_items=search_items,
+        search_new_items=search_new_items,
+        show_search_snippet=show_search_snippet,
     )
 
     # 统一添加批次头部（已预留空间，不会超限）
@@ -1114,9 +1184,12 @@ def send_to_slack(
     ai_analysis: Any = None,
     display_regions: Optional[Dict] = None,
     standalone_data: Optional[Dict] = None,
+    search_items: Optional[list] = None,
+    search_new_items: Optional[list] = None,
+    show_search_snippet: bool = False,
 ) -> bool:
     """
-    发送到 Slack（支持分批发送，使用 mrkdwn 格式，支持热榜+RSS合并+独立展示区）
+    发送到 Slack（支持分批发送，使用 mrkdwn 格式，支持热榜+RSS+联网搜索合并+独立展示区）
 
     Args:
         webhook_url: Slack Webhook URL
@@ -1131,6 +1204,9 @@ def send_to_slack(
         split_content_func: 内容分批函数
         rss_items: RSS 统计条目列表（可选，用于合并推送）
         rss_new_items: RSS 新增条目列表（可选，用于新增区块）
+        search_items: 联网搜索统计条目列表（可选）
+        search_new_items: 联网搜索新增条目列表（可选）
+        show_search_snippet: 是否在搜索结果下附带简短摘要
 
     Returns:
         bool: 发送是否成功
@@ -1157,6 +1233,9 @@ def send_to_slack(
         standalone_data=standalone_data,
         ai_stats=ai_stats,
         report_type=report_type,
+        search_items=search_items,
+        search_new_items=search_new_items,
+        show_search_snippet=show_search_snippet,
     )
 
     # 统一添加批次头部（已预留空间，不会超限）
@@ -1221,9 +1300,12 @@ def send_to_generic_webhook(
     ai_analysis: Any = None,
     display_regions: Optional[Dict] = None,
     standalone_data: Optional[Dict] = None,
+    search_items: Optional[list] = None,
+    search_new_items: Optional[list] = None,
+    show_search_snippet: bool = False,
 ) -> bool:
     """
-    发送到通用 Webhook（支持分批发送，支持自定义 JSON 模板，支持热榜+RSS合并+独立展示区）
+    发送到通用 Webhook（支持分批发送，支持自定义 JSON 模板，支持热榜+RSS+联网搜索合并+独立展示区）
 
     Args:
         webhook_url: Webhook URL
@@ -1239,6 +1321,9 @@ def send_to_generic_webhook(
         split_content_func: 内容分批函数
         rss_items: RSS 统计条目列表（可选，用于合并推送）
         rss_new_items: RSS 新增条目列表（可选，用于新增区块）
+        search_items: 联网搜索统计条目列表（可选）
+        search_new_items: 联网搜索新增条目列表（可选）
+        show_search_snippet: 是否在搜索结果下附带简短摘要
 
     Returns:
         bool: 发送是否成功
@@ -1270,6 +1355,9 @@ def send_to_generic_webhook(
         standalone_data=standalone_data,
         ai_stats=ai_stats,
         report_type=report_type,
+        search_items=search_items,
+        search_new_items=search_new_items,
+        show_search_snippet=show_search_snippet,
     )
 
     # 统一添加批次头部
